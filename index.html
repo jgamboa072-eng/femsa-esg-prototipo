@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESG Proveedores y Proyectos — FEMSA Salud</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root { --verde:#16a34a; --amarillo:#ca8a04; --naranja:#ea580c; --rojo:#dc2626; --femsa-blue:#003087; --femsa-red:#e31837; }
+  * { box-sizing:border-box; }
+  body { font-family:'Inter',system-ui,sans-serif; background:#f8fafc; }
+  .sidebar { width:260px; min-height:100vh; background:#1e293b; color:#e2e8f0; flex-shrink:0; }
+  .sidebar-logo { background:#0f172a; padding:20px; border-bottom:1px solid #334155; }
+  .sidebar-nav a { display:flex; align-items:center; gap:10px; padding:10px 20px; color:#94a3b8; text-decoration:none; font-size:14px; transition:all 0.2s; cursor:pointer; }
+  .sidebar-nav a:hover,.sidebar-nav a.active { background:#334155; color:#f1f5f9; border-left:3px solid #e31837; }
+  .sidebar-section { padding:8px 20px 4px; font-size:11px; font-weight:600; color:#64748b; text-transform:uppercase; letter-spacing:0.05em; margin-top:8px; }
+  .page { display:none; }
+  .page.active { display:block; }
+  .band-aaa,.band-aa,.band-a { background:#dcfce7; color:#15803d; border:1px solid #86efac; }
+  .band-b { background:#fef9c3; color:#a16207; border:1px solid #fde047; }
+  .band-c { background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; }
+  .badge-band { display:inline-block; padding:2px 10px; border-radius:9999px; font-weight:700; font-size:13px; }
+  .risk-matrix { display:grid; grid-template-columns:28px repeat(5,1fr); grid-template-rows:repeat(5,1fr) 28px; gap:3px; width:320px; height:320px; }
+  .risk-cell { display:flex; align-items:center; justify-content:center; border-radius:4px; font-size:11px; font-weight:600; position:relative; }
+  .risk-label { display:flex; align-items:center; justify-content:center; font-size:10px; color:#64748b; font-weight:600; }
+  .cell-bajo { background:#bbf7d0; color:#166534; }
+  .cell-medio { background:#fef08a; color:#713f12; }
+  .cell-alto { background:#fed7aa; color:#9a3412; }
+  .cell-extremo { background:#fecaca; color:#991b1b; }
+  .risk-dot { width:16px; height:16px; border-radius:50%; border:2px solid white; display:flex; align-items:center; justify-content:center; font-size:8px; font-weight:700; color:white; position:absolute; }
+  .dot-i { background:#1e40af; top:3px; left:3px; }
+  .dot-r { background:#7c3aed; bottom:3px; right:3px; }
+  .wizard-step { display:none; }
+  .wizard-step.active { display:block; }
+  .step-dot { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; }
+  .step-dot.done { background:#16a34a; color:white; }
+  .step-dot.current { background:#e31837; color:white; }
+  .step-dot.pending { background:#e2e8f0; color:#94a3b8; }
+  .step-line { flex:1; height:2px; background:#e2e8f0; }
+  .step-line.done { background:#16a34a; }
+  .alert-extremo { background:#fef2f2; border:2px solid #dc2626; border-radius:8px; padding:12px 16px; }
+  .alert-warning { background:#fffbeb; border:1px solid #f59e0b; border-radius:8px; padding:12px 16px; }
+  .alert-info { background:#eff6ff; border:1px solid #3b82f6; border-radius:8px; padding:12px 16px; }
+  .alert-success { background:#f0fdf4; border:1px solid #22c55e; border-radius:8px; padding:12px 16px; }
+  .data-table { width:100%; border-collapse:collapse; }
+  .data-table th { background:#f1f5f9; padding:10px 14px; text-align:left; font-size:12px; font-weight:600; color:#475569; text-transform:uppercase; letter-spacing:0.04em; border-bottom:2px solid #e2e8f0; }
+  .data-table td { padding:12px 14px; font-size:14px; color:#334155; border-bottom:1px solid #f1f5f9; }
+  .data-table tr:hover td { background:#f8fafc; }
+  .form-label { display:block; font-size:13px; font-weight:600; color:#374151; margin-bottom:4px; }
+  .form-label .req { color:#dc2626; margin-left:2px; }
+  .form-input { width:100%; padding:8px 12px; border:1px solid #d1d5db; border-radius:6px; font-size:14px; color:#111827; background:white; }
+  .form-select { width:100%; padding:8px 12px; border:1px solid #d1d5db; border-radius:6px; font-size:14px; color:#111827; background:white; }
+  .kpi-card { background:white; border-radius:10px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.08); border:1px solid #e2e8f0; }
+  .kpi-value { font-size:32px; font-weight:800; line-height:1; }
+  .kpi-label { font-size:13px; color:#64748b; margin-top:4px; }
+  .disclaimer-box { background:#fefce8; border:1px solid #fde047; border-radius:8px; padding:14px 18px; font-size:12px; color:#713f12; }
+  .doc-vigente { color:#16a34a; background:#dcfce7; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600; }
+  .doc-proximo { color:#ca8a04; background:#fef9c3; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600; }
+  .doc-vencido { color:#dc2626; background:#fee2e2; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600; }
+  .audit-action { font-family:monospace; font-size:12px; background:#f1f5f9; padding:2px 6px; border-radius:4px; color:#475569; }
+  .informe-header { background:linear-gradient(135deg,#003087 0%,#e31837 100%); color:white; padding:32px; border-radius:12px 12px 0 0; }
+  .upload-zone { border:2px dashed #cbd5e1; border-radius:8px; padding:24px; text-align:center; cursor:pointer; transition:all 0.2s; }
+  .upload-zone:hover { border-color:#e31837; background:#fff5f5; }
+  .bc-grid { display:grid; grid-template-columns:130px repeat(4,1fr); gap:2px; }
+  .bc-header { background:#1e293b; color:white; padding:8px; font-size:11px; font-weight:600; text-align:center; }
+  .bc-row-label { background:#f1f5f9; padding:8px; font-size:12px; font-weight:600; color:#374151; display:flex; align-items:center; }
+  .bc-cell { background:white; border:1px solid #e2e8f0; padding:4px; display:flex; align-items:center; justify-content:center; }
+  .tab-btn { padding:8px 18px; border-radius:6px 6px 0 0; font-size:14px; font-weight:500; cursor:pointer; border:1px solid transparent; border-bottom:none; }
+  .tab-btn.active { background:white; border-color:#e2e8f0; color:#e31837; font-weight:700; }
+  .tab-btn:not(.active) { color:#64748b; }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; }
+  .progress-bar { height:6px; background:#e2e8f0; border-radius:3px; overflow:hidden; }
+  .progress-fill { height:100%; background:linear-gradient(90deg,#003087,#e31837); border-radius:3px; }
+  input[type=range] { -webkit-appearance:none; appearance:none; height:6px; border-radius:3px; background:#e2e8f0; outline:none; width:100%; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:#e31837; cursor:pointer; }
+  .slider-val { min-width:28px; height:28px; border-radius:50%; background:#e31837; color:white; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .fade-in { animation:fadeIn 0.3s ease; }
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:3px; }
+</style>
+</head>
+<body class="bg-slate-50">
+
+<!-- ============================================================
+     LAYOUT PRINCIPAL
+     ============================================================ -->
+<div class="flex min-h-screen">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center font-black text-white text-lg" style="background:linear-gradient(135deg,#003087,#e31837)">F</div>
+        <div>
+          <div class="font-bold text-white text-sm leading-tight">FEMSA Salud</div>
+          <div class="text-xs text-slate-400">Plataforma ESG</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Selector de rol -->
+    <div class="px-4 py-3 border-b border-slate-700">
+      <label class="text-xs text-slate-400 font-semibold uppercase tracking-wide block mb-1">Vista activa</label>
+      <select id="rolSelector" onchange="cambiarRol(this.value)" class="w-full bg-slate-700 text-white text-sm rounded px-2 py-1 border border-slate-600">
+        <option value="admin">Admin Sostenibilidad</option>
+        <option value="abastecimiento">Admin Abastecimiento</option>
+        <option value="superadmin">Super Admin</option>
+        <option value="proveedor">Proveedor</option>
+        <option value="area">Área Usuaria</option>
+      </select>
+    </div>
+
+    <!-- Nav Admin -->
+    <nav class="sidebar-nav" id="navAdmin">
+      <div class="sidebar-section">Principal</div>
+      <a onclick="showPage('dashboard')" id="nav-dashboard" class="active">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+      <div class="sidebar-section">Gestión</div>
+      <a onclick="showPage('solicitudes')" id="nav-solicitudes">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        Solicitudes
+      </a>
+      <a onclick="showPage('evaluaciones')" id="nav-evaluaciones">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        Evaluaciones
+      </a>
+      <a onclick="showPage('riesgos')" id="nav-riesgos">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        Mapa de Riesgos
+      </a>
+      <a onclick="showPage('documentos')" id="nav-documentos">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+        Documentos
+      </a>
+      <a onclick="showPage('informes')" id="nav-informes">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Informes ESG
+      </a>
+      <div class="sidebar-section">Auditoría</div>
+      <a onclick="showPage('auditlog')" id="nav-auditlog">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        Audit Log (SOX)
+      </a>
+      <div class="sidebar-section" id="navSuperAdminSection">Configuración</div>
+      <a onclick="showPage('configuracion')" id="nav-configuracion">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        Configuración
+      </a>
+    </nav>
+
+    <!-- Nav Proveedor -->
+    <nav class="sidebar-nav hidden" id="navProveedor">
+      <div class="sidebar-section">Mi Evaluación</div>
+      <a onclick="showPage('prov-bienvenida')" id="nav-prov-bienvenida" class="active">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Inicio
+      </a>
+      <a onclick="showPage('prov-formulario')" id="nav-prov-formulario">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+        Formulario ESG
+      </a>
+      <a onclick="showPage('prov-riesgos')" id="nav-prov-riesgos">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        Registro de Riesgos
+      </a>
+      <a onclick="showPage('prov-informe')" id="nav-prov-informe">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        Mi Informe ESG
+      </a>
+      <div class="sidebar-section">Historial</div>
+      <a onclick="showPage('prov-historial')" id="nav-prov-historial">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Historial
+      </a>
+    </nav>
+
+    <!-- Nav Área Usuaria -->
+    <nav class="sidebar-nav hidden" id="navArea">
+      <div class="sidebar-section">Mi Área</div>
+      <a onclick="showPage('area-solicitudes')" id="nav-area-solicitudes" class="active">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        Mis Solicitudes
+      </a>
+    </nav>
+
+    <div class="px-4 py-4 mt-auto border-t border-slate-700 text-xs text-slate-500">
+      <div class="font-semibold text-slate-400">FEMSA Salud — Fase 1</div>
+      <div>Plataforma ESG v1.0</div>
+    </div>
+  </aside>
+
+  <!-- ===== CONTENIDO PRINCIPAL ===== -->
+  <main class="flex-1 overflow-auto">
+
+    <!-- ============================================================
+         PÁGINA: DASHBOARD ADMIN
+         ============================================================ -->
+    <div id="page-dashboard" class="page active fade-in">
+      <!-- Header -->
+      <div class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-bold text-slate-800">Dashboard</h1>
+          <p class="text-sm text-slate-500">FEMSA Salud · Resumen ejecutivo ESG</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs bg-amber-100 text-amber-700 px-3 py-1 rounded-full font-semibold">⚠ 3 alertas activas</span>
+          <span class="text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full">Actualizado hace 2 min</span>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <!-- Alertas críticas -->
+        <div class="alert-extremo flex items-start gap-3">
+          <span class="text-2xl">🚨</span>
+          <div>
+            <div class="font-bold text-red-800 text-sm">2 riesgos EXTREMO detectados — Acción requerida</div>
+            <div class="text-red-700 text-xs mt-1">Proveedor: Logística Noreste S.A. · Proveedor: Químicos del Bajío S.A. de C.V.</div>
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="kpi-card">
+            <div class="kpi-value text-blue-700">247</div>
+            <div class="kpi-label">Evaluaciones activas</div>
+            <div class="progress-bar mt-3"><div class="progress-fill" style="width:62%"></div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value text-green-700">1,842</div>
+            <div class="kpi-label">Evaluaciones completadas</div>
+            <div class="text-xs text-green-600 mt-2 font-semibold">↑ 12% vs período anterior</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value text-amber-600">89</div>
+            <div class="kpi-label">Pendientes de envío</div>
+            <div class="text-xs text-amber-600 mt-2 font-semibold">Gatekeeper bloqueado</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-value text-red-600">14</div>
+            <div class="kpi-label">No Habilitados</div>
+            <div class="text-xs text-red-600 mt-2 font-semibold">Criterio excluyente</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Ranking proveedores -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h2 class="font-bold text-slate-800">Ranking Proveedores — Scoring ESG</h2>
+              <button onclick="showPage('evaluaciones')" class="text-xs text-blue-600 hover:underline">Ver todos →</button>
+            </div>
+            <div class="p-4 space-y-3">
+              <div class="flex items-center gap-3">
+                <span class="text-sm font-bold text-slate-500 w-5">1</span>
+                <div class="flex-1">
+                  <div class="text-sm font-semibold text-slate-800">Empaques Sustentables del Norte</div>
+                  <div class="progress-bar mt-1"><div class="progress-fill" style="width:92%"></div></div>
+                </div>
+                <span class="badge-band band-aaa text-xs px-2 py-0.5 rounded-full font-bold">AAA · 92</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-sm font-bold text-slate-500 w-5">2</span>
+                <div class="flex-1">
+                  <div class="text-sm font-semibold text-slate-800">Distribuidora Verde S.A.</div>
+                  <div class="progress-bar mt-1"><div class="progress-fill" style="width:87%"></div></div>
+                </div>
+                <span class="badge-band band-aa text-xs px-2 py-0.5 rounded-full font-bold">AA · 87</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-sm font-bold text-slate-500 w-5">3</span>
+                <div class="flex-1">
+                  <div class="text-sm font-semibold text-slate-800">Servicios Integrales CDMX</div>
+                  <div class="progress-bar mt-1"><div class="progress-fill" style="width:81%"></div></div>
+                </div>
+                <span class="badge-band band-a text-xs px-2 py-0.5 rounded-full font-bold">A · 81</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-sm font-bold text-slate-500 w-5">4</span>
+                <div class="flex-1">
+                  <div class="text-sm font-semibold text-slate-800">Logística Noreste S.A.</div>
+                  <div class="progress-bar mt-1"><div class="progress-fill" style="width:58%"></div></div>
+                </div>
+                <span class="badge-band band-b text-xs px-2 py-0.5 rounded-full font-bold">B · 58</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-sm font-bold text-slate-500 w-5">5</span>
+                <div class="flex-1">
+                  <div class="text-sm font-semibold text-slate-800">Químicos del Bajío S.A. de C.V.</div>
+                  <div class="progress-bar mt-1"><div class="progress-fill" style="width:31%"></div></div>
+                </div>
+                <span class="badge-band band-c text-xs px-2 py-0.5 rounded-full font-bold">C · 31</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Riesgos críticos -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h2 class="font-bold text-slate-800">Riesgos Críticos Activos</h2>
+              <button onclick="showPage('riesgos')" class="text-xs text-blue-600 hover:underline">Ver mapa →</button>
+            </div>
+            <div class="p-4 space-y-3">
+              <div class="flex items-start gap-3 p-3 bg-red-50 rounded-lg border border-red-200">
+                <span class="text-xs font-black text-white bg-red-600 px-2 py-0.5 rounded mt-0.5">EXTREMO</span>
+                <div>
+                  <div class="text-sm font-semibold text-slate-800">Trabajo infantil en cadena de suministro</div>
+                  <div class="text-xs text-slate-500">Logística Noreste S.A. · P:5 × I:5 = 25</div>
+                  <div class="text-xs text-red-600 font-semibold mt-1">⚡ Alerta enviada a Admin Sostenibilidad</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 bg-red-50 rounded-lg border border-red-200">
+                <span class="text-xs font-black text-white bg-red-600 px-2 py-0.5 rounded mt-0.5">EXTREMO</span>
+                <div>
+                  <div class="text-sm font-semibold text-slate-800">Vertido de residuos sin tratamiento</div>
+                  <div class="text-xs text-slate-500">Químicos del Bajío S.A. · P:4 × I:5 = 20</div>
+                  <div class="text-xs text-red-600 font-semibold mt-1">⚡ Alerta enviada a Admin Sostenibilidad</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 bg-orange-50 rounded-lg border border-orange-200">
+                <span class="text-xs font-black text-white bg-orange-500 px-2 py-0.5 rounded mt-0.5">ALTO</span>
+                <div>
+                  <div class="text-sm font-semibold text-slate-800">Incumplimiento normativa anticorrupción</div>
+                  <div class="text-xs text-slate-500">Distribuidora Verde S.A. · P:4 × I:4 = 16</div>
+                  <div class="text-xs text-orange-600 font-semibold mt-1">Plan de mejora requerido</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Documentos por vencer -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+          <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="font-bold text-slate-800">Documentos Próximos a Vencer (≤30 días)</h2>
+            <button onclick="showPage('documentos')" class="text-xs text-blue-600 hover:underline">Gestionar →</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="data-table">
+              <thead><tr><th>Proveedor</th><th>Documento</th><th>Vencimiento</th><th>Estado</th><th>Acción</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="font-medium">Logística Noreste S.A.</td>
+                  <td>Código de Ética FEMSA</td>
+                  <td>05 May 2026</td>
+                  <td><span class="doc-proximo">Próximo a vencer</span></td>
+                  <td><button class="text-xs text-blue-600 hover:underline">Notificar</button></td>
+                </tr>
+                <tr>
+                  <td class="font-medium">Servicios Integrales CDMX</td>
+                  <td>Principios Guía FEMSA</td>
+                  <td>12 May 2026</td>
+                  <td><span class="doc-proximo">Próximo a vencer</span></td>
+                  <td><button class="text-xs text-blue-600 hover:underline">Notificar</button></td>
+                </tr>
+                <tr>
+                  <td class="font-medium">Químicos del Bajío S.A.</td>
+                  <td>Política de Derechos Humanos</td>
+                  <td>20 Abr 2026</td>
+                  <td><span class="doc-vencido">Vencido</span></td>
+                  <td><button class="text-xs text-red-600 hover:underline font-semibold">Urgente</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Gráfico evolución scoring -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <h2 class="font-bold text-slate-800 mb-4">Evolución Scoring ESG — Top 3 Proveedores</h2>
+          <canvas id="chartScoring" height="80"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PÁGINA: SOLICITUDES
+         ============================================================ -->
+    <div id="page-solicitudes" class="page fade-in">
+      <div class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-bold text-slate-800">Gestión de Solicitudes</h1>
+          <p class="text-sm text-slate-500">Alta y seguimiento de evaluaciones ESG</p>
+        </div>
+        <button onclick="showModal('modalNuevaSolicitud')" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2 rounded-lg flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          Nueva Solicitud
+        </button>
+      </div>
+      <div class="p-6">
+        <!-- Filtros -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 mb-5 flex flex-wrap gap-3 items-end">
+          <div>
+            <label class="form-label">Estado</label>
+            <select class="form-select w-40"><option>Todos</option><option>Pendiente</option><option>En proceso</option><option>Completada</option><option>No Habilitado</option></select>
+          </div>
+          <div>
+            <label class="form-label">Tipo</label>
+            <select class="form-select w-40"><option>Todos</option><option>Compra bien</option><option>Compra servicio</option><option>Proyecto</option></select>
+          </div>
+          <div>
+            <label class="form-label">Proveedor</label>
+            <input class="form-input w-52" placeholder="Buscar proveedor...">
+          </div>
+          <button class="bg-slate-800 text-white text-sm px-4 py-2 rounded-lg">Filtrar</button>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th><th>Proveedor</th><th>Tipo</th><th>Fecha Alta</th><th>Estado</th><th>Gatekeeper</th><th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-mono text-xs text-slate-500">SOL-2026-0412</td>
+                <td class="font-semibold">Empaques Sustentables del Norte</td>
+                <td><span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">Compra bien</span></td>
+                <td class="text-slate-500 text-sm">15 Abr 2026</td>
+                <td><span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-semibold">Completada</span></td>
+                <td><span class="text-xs text-green-600 font-semibold">✓ OK</span></td>
+                <td><button onclick="showPage('evaluaciones')" class="text-xs text-blue-600 hover:underline">Ver evaluación</button></td>
+              </tr>
+              <tr>
+                <td class="font-mono text-xs text-slate-500">SOL-2026-0398</td>
+                <td class="font-semibold">Logística Noreste S.A.</td>
+                <td><span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full">Compra servicio</span></td>
+                <td class="text-slate-500 text-sm">10 Abr 2026</td>
+                <td><span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-semibold">En proceso</span></td>
+                <td><span class="text-xs text-green-600 font-semibold">✓ OK</span></td>
+                <td><button class="text-xs text-blue-600 hover:underline">Ver estado</button></td>
+              </tr>
+              <tr>
+                <td class="font-mono text-xs text-slate-500">SOL-2026-0387</td>
+                <td class="font-semibold">Químicos del Bajío S.A.</td>
+                <td><span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">Compra bien</span></td>
+                <td class="text-slate-500 text-sm">08 Abr 2026</td>
+                <td><span class="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-semibold">No Habilitado</span></td>
+                <td><span class="text-xs text-green-600 font-semibold">✓ OK</span></td>
+                <td><button class="text-xs text-blue-600 hover:underline">Ver informe</button></td>
+              </tr>
+              <tr>
+                <td class="font-mono text-xs text-slate-500">SOL-2026-0401</td>
+                <td class="font-semibold">Nuevo Proveedor XYZ</td>
+                <td><span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Proyecto</span></td>
+                <td class="text-slate-500 text-sm">20 Abr 2026</td>
+                <td><span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">Pendiente</span></td>
+                <td>
+                  <span class="text-xs text-red-600 font-semibold">✗ Bloqueado</span>
+                  <div class="text-xs text-slate-400">2 campos faltantes</div>
+                </td>
+                <td><button onclick="showModal('modalGatekeeper')" class="text-xs text-red-600 hover:underline font-semibold">Ver errores</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PÁGINA: EVALUACIONES (DETALLE)
+         ============================================================ -->
+    <div id="page-evaluaciones" class="page fade-in">
+      <div class="bg-white border-b border-slate-200 px-6 py-4">
+        <div class="flex items-center gap-2 text-sm text-slate-500 mb-1">
+          <button onclick="showPage('solicitudes')" class="hover:text-blue-600">Solicitudes</button>
+          <span>›</span>
+          <span class="text-slate-800 font-semibold">Empaques Sustentables del Norte</span>
+        </div>
+        <h1 class="text-xl font-bold text-slate-800">Detalle de Evaluación ESG</h1>
+      </div>
+      <div class="p-6 space-y-5">
+        <!-- Resultado principal -->
+        <div class="bg-white rounded-xl border-2 border-green-300 shadow-sm p-5">
+          <div class="flex flex-wrap items-center gap-6">
+            <div class="text-center">
+              <div class="w-24 h-24 rounded-full border-4 border-green-400 flex flex-col items-center justify-center bg-green-50">
+                <div class="text-3xl font-black text-green-700">92</div>
+                <div class="text-xs text-green-600 font-semibold">/ 100</div>
+              </div>
+              <div class="mt-2 text-xs text-slate-500">Scoring ESG</div>
+            </div>
+            <div class="flex-1 space-y-2">
+              <div class="flex items-center gap-3">
+                <span class="badge-band band-aaa text-sm px-3 py-1 rounded-full">AAA</span>
+                <span class="text-green-700 font-bold text-lg">✓ HABILITADO PARA PAGO</span>
+              </div>
+              <div class="text-sm text-slate-600">Empaques Sustentables del Norte · RFC: ESN-920415-AB3</div>
+              <div class="text-sm text-slate-500">Evaluación: 15 Abr 2026 · Vigencia: 15 Abr 2027 · Formulario v2.1</div>
+              <div class="flex gap-2 mt-2">
+                <button onclick="showPage('informes')" class="text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700">📄 Ver Informe PDF</button>
+                <button class="text-xs bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg hover:bg-slate-200">📊 Comparar períodos</button>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-slate-500 mb-1">Variación vs período anterior</div>
+              <div class="text-2xl font-black text-green-600">↑ +7</div>
+              <div class="text-xs text-slate-400">Anterior: 85 (AA)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Componentes del scoring -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <h3 class="font-bold text-slate-800 mb-4">Componentes del Scoring ESG</h3>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span class="font-medium text-slate-700">🌿 Ambiental (peso: 40%)</span><span class="font-bold text-green-700">94 / 100</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:94%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span class="font-medium text-slate-700">👥 Social (peso: 35%)</span><span class="font-bold text-green-700">89 / 100</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:89%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span class="font-medium text-slate-700">🏛 Gobernanza (peso: 25%)</span><span class="font-bold text-green-700">91 / 100</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:91%"></div></div>
+            </div>
+          </div>
+          <div class="mt-4 p-3 bg-slate-50 rounded-lg text-xs text-slate-500">
+            <strong>Ponderaciones aplicadas:</strong> Categoría: Manufactura · País: México · Tipo: Compra bien · Rubro alto impacto ambiental: Sí
+          </div>
+        </div>
+
+        <!-- Tabs: Riesgos / Documentos / Principios FEMSA -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex border-b border-slate-200 px-4 pt-3 gap-1">
+            <button class="tab-btn active" onclick="switchTab(this,'tab-riesgos-eval')">Riesgos (3)</button>
+            <button class="tab-btn" onclick="switchTab(this,'tab-docs-eval')">Documentos (5)</button>
+            <button class="tab-btn" onclick="switchTab(this,'tab-principios-eval')">Principios FEMSA</button>
+          </div>
+          <div class="p-5">
+            <div id="tab-riesgos-eval" class="tab-content active">
+              <table class="data-table">
+                <thead><tr><th>Riesgo</th><th>Categoría RBS</th><th>Inherente</th><th>Residual</th><th>Clasificación</th><th>Plan Mejora</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="text-sm">Emisiones CO₂ en transporte</td>
+                    <td class="text-xs text-slate-500">Ambiental</td>
+                    <td class="text-xs">P:3 × I:3 = <strong>9</strong></td>
+                    <td class="text-xs">P:2 × I:2 = <strong>4</strong></td>
+                    <td><span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded font-semibold">MEDIO → BAJO</span></td>
+                    <td><span class="text-xs text-green-600 font-semibold">✓ Registrado</span></td>
+                  </tr>
+                  <tr>
+                    <td class="text-sm">Rotación alta de personal</td>
+                    <td class="text-xs text-slate-500">Social</td>
+                    <td class="text-xs">P:3 × I:2 = <strong>6</strong></td>
+                    <td class="text-xs">P:2 × I:2 = <strong>4</strong></td>
+                    <td><span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded font-semibold">MEDIO → BAJO</span></td>
+                    <td><span class="text-xs text-green-600 font-semibold">✓ Registrado</span></td>
+                  </tr>
+                  <tr>
+                    <td class="text-sm">Falta de política anticorrupción formal</td>
+                    <td class="text-xs text-slate-500">Gobernanza</td>
+                    <td class="text-xs">P:2 × I:2 = <strong>4</strong></td>
+                    <td class="text-xs">P:1 × I:2 = <strong>2</strong></td>
+                    <td><span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded font-semibold">BAJO → BAJO</span></td>
+                    <td><span class="text-xs text-slate-400">No requerido</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="tab-docs-eval" class="tab-content">
+              <table class="data-table">
+                <thead><tr><th>Documento</th><th>Tipo</th><th>Cargado</th><th>Vencimiento</th><th>Estado</th></tr></thead>
+                <tbody>
+                  <tr><td>Principios_Guia_FEMSA_2026.pdf</td><td class="text-xs text-slate-500">Principios Guía</td><td class="text-xs text-slate-500">15 Abr 2026</td><td class="text-xs">15 Abr 2027</td><td><span class="doc-vigente">Vigente</span></td></tr>
+                  <tr><td>Codigo_Etica_FEMSA_firmado.pdf</td><td class="text-xs text-slate-500">Código de Ética</td><td class="text-xs text-slate-500">15 Abr 2026</td><td class="text-xs">15 Abr 2027</td><td><span class="doc-vigente">Vigente</span></td></tr>
+                  <tr><td>Politica_DDHH_ESN.pdf</td><td class="text-xs text-slate-500">Derechos Humanos</td><td class="text-xs text-slate-500">15 Abr 2026</td><td class="text-xs">15 Abr 2027</td><td><span class="doc-vigente">Vigente</span></td></tr>
+                  <tr><td>Certificado_ISO14001.pdf</td><td class="text-xs text-slate-500">Certificación ambiental</td><td class="text-xs text-slate-500">15 Abr 2026</td><td class="text-xs">30 Jun 2026</td><td><span class="doc-proximo">Próximo a vencer</span></td></tr>
+                  <tr><td>Evidencias_ESG_2026.zip</td><td class="text-xs text-slate-500">Evidencias generales</td><td class="text-xs text-slate-500">15 Abr 2026</td><td class="text-xs">—</td><td><span class="doc-vigente">Vigente</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="tab-principios-eval" class="tab-content">
+              <div class="space-y-2">
+                <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg border border-green-200">
+                  <span class="text-green-600 text-lg">✓</span>
+                  <div><div class="text-sm font-semibold text-slate-800">Prohibición de trabajo infantil</div><div class="text-xs text-slate-500">Declaración jurada + evidencia documental verificada</div></div>
+                </div>
+                <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg border border-green-200">
+                  <span class="text-green-600 text-lg">✓</span>
+                  <div><div class="text-sm font-semibold text-slate-800">Política anticorrupción</div><div class="text-xs text-slate-500">Código de Ética FEMSA firmado</div></div>
+                </div>
+                <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg border border-green-200">
+                  <span class="text-green-600 text-lg">✓</span>
+                  <div><div class="text-sm font-semibold text-slate-800">Prohibición de financiamiento al terrorismo</div><div class="text-xs text-slate-500">Declaración jurada verificada</div></div>
+                </div>
+                <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg border border-green-200">
+                  <span class="text-green-600 text-lg">✓</span>
+                  <div><div class="text-sm font-semibold text-slate-800">Derechos Humanos</div><div class="text-xs text-slate-500">Política interna cargada y vigente</div></div>
+                </div>
+              </div>
+              <div class="disclaimer-box mt-4">
+                ⚠️ <strong>Aviso legal:</strong> Esta evaluación no constituye una certificación de cumplimiento. FEMSA Salud verifica la evidencia presentada pero no garantiza la ausencia de incumplimientos no declarados.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PÁGINA: MAPA DE RIESGOS 5x5
+         ============================================================ -->
+    <div id="page-riesgos" class="page fade-in">
+      <div class="bg-white border-b border-slate-200 px-6 py-4">
+        <h1 class="text-xl font-bold text-slate-800">Mapa de Riesgos 5×5</h1>
+        <p class="text-sm text-slate-500">Visualización comparativa: Riesgo Inherente (🔵) vs Residual (🟣)</p>
+      </div>
+      <div class="p-6">
+        <div class="flex flex-wrap gap-6">
+          <!-- Matriz -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center gap-4 mb-4">
+              <select class="form-select w-64 text-sm">
+                <option>Logística Noreste S.A. — SOL-2026-0398</option>
+                <option>Empaques Sustentables del Norte</option>
+                <option>Químicos del Bajío S.A.</option>
+              </select>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-blue-700 inline-block"></span> Inherente</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-purple-700 inline-block"></span> Residual</span>
+              </div>
+            </div>
+
+            <!-- Eje Y label -->
+            <div class="flex gap-2">
+              <div class="flex flex-col items-center justify-center" style="width:20px">
+                <span class="text-xs text-slate-500 font-semibold" style="writing-mode:vertical-rl;transform:rotate(180deg)">IMPACTO →</span>
+              </div>
+              <div>
+                <div class="risk-matrix">
+                  <!-- Fila 5 (Impacto 5 = Catastrófico) -->
+                  <div class="risk-label">5</div>
+                  <div class="risk-cell cell-medio">5</div>
+                  <div class="risk-cell cell-alto">10</div>
+                  <div class="risk-cell cell-alto">15</div>
+                  <div class="risk-cell cell-extremo" style="position:relative">20<span class="risk-dot dot-i">R2</span></div>
+                  <div class="risk-cell cell-extremo" style="position:relative">25<span class="risk-dot dot-i">R1</span></div>
+                  <!-- Fila 4 -->
+                  <div class="risk-label">4</div>
+                  <div class="risk-cell cell-bajo">4</div>
+                  <div class="risk-cell cell-medio">8</div>
+                  <div class="risk-cell cell-alto">12</div>
+                  <div class="risk-cell cell-alto" style="position:relative">16<span class="risk-dot dot-i">R3</span><span class="risk-dot dot-r" style="bottom:3px;right:3px">R3</span></div>
+                  <div class="risk-cell cell-extremo">20</div>
+                  <!-- Fila 3 -->
+                  <div class="risk-label">3</div>
+                  <div class="risk-cell cell-bajo">3</div>
+                  <div class="risk-cell cell-medio">6</div>
+                  <div class="risk-cell cell-medio" style="position:relative">9<span class="risk-dot dot-i">R4</span></div>
+                  <div class="risk-cell cell-alto">12</div>
+                  <div class="risk-cell cell-alto">15</div>
+                  <!-- Fila 2 -->
+                  <div class="risk-label">2</div>
+                  <div class="risk-cell cell-bajo">2</div>
+                  <div class="risk-cell cell-bajo" style="position:relative">4<span class="risk-dot dot-r">R1</span></div>
+                  <div class="risk-cell cell-medio">6</div>
+                  <div class="risk-cell cell-medio" style="position:relative">8<span class="risk-dot dot-r">R4</span></div>
+                  <div class="risk-cell cell-alto">10</div>
+                  <!-- Fila 1 -->
+                  <div class="risk-label">1</div>
+                  <div class="risk-cell cell-bajo">1</div>
+                  <div class="risk-cell cell-bajo">2</div>
+                  <div class="risk-cell cell-bajo" style="position:relative">3<span class="risk-dot dot-r">R2</span><span class="risk-dot dot-r" style="top:3px;right:3px">R3</span></div>
+                  <div class="risk-cell cell-bajo">4</div>
+                  <div class="risk-cell cell-medio">5</div>
+                  <!-- Eje X -->
+                  <div></div>
+                  <div class="risk-label">1</div>
+                  <div class="risk-label">2</div>
+                  <div class="risk-label">3</div>
+                  <div class="risk-label">4</div>
+                  <div class="risk-label">5</div>
+                </div>
+                <div class="text-center text-xs text-slate-500 font-semibold mt-1">← PROBABILIDAD →</div>
+              </div>
+            </div>
+
+            <!-- Leyenda colores -->
+            <div class="flex gap-3 mt-4 flex-wrap">
+              <span class="text-xs px-2 py-1 rounded bg-green-100 text-green-800 font-semibold">BAJO (1–4)</span>
+              <span class="text-xs px-2 py-1 rounded bg-yellow-100 text-yellow-800 font-semibold">MEDIO (5–9)</span>
+              <span class="text-xs px-2 py-1 rounded bg-orange-100 text-orange-800 font-semibold">ALTO (10–16)</span>
+              <span class="text-xs px-2 py-1 rounded bg-red-100 text-red-800 font-semibold">EXTREMO (17–25)</span>
+            </div>
+          </div>
+
+          <!-- Detalle de riesgos -->
+          <div class="flex-1 min-w-72 space-y-3">
+            <h3 class="font-bold text-slate-800">Riesgos identificados</h3>
+            <div class="alert-extremo">
+              <div class="flex items-start justify-between">
+                <div>
+                  <span class="text-xs font-black text-white bg-red-600 px-2 py-0.5 rounded">R1 · EXTREMO</span>
+                  <div class="font-semibold text-slate-800 mt-1 text-sm">Trabajo infantil en cadena de suministro</div>
+                  <div class="text-xs text-slate-600 mt-1">Categoría RBS: Social · ODS: 8 · Principio FEMSA: Trabajo infantil</div>
+                  <div class="text-xs mt-1">Inherente: P:5 × I:5 = <strong>25</strong> → Residual: P:2 × I:2 = <strong>4</strong></div>
+                </div>
+              </div>
+              <div class="mt-2 p-2 bg-white rounded border border-red-200 text-xs">
+                <strong>Plan de mejora:</strong> Auditoría de cadena de suministro Q2 2026 · Responsable: Dir. Compras · Fecha: 30 Jun 2026
+              </div>
+            </div>
+            <div class="alert-extremo">
+              <span class="text-xs font-black text-white bg-red-600 px-2 py-0.5 rounded">R2 · EXTREMO</span>
+              <div class="font-semibold text-slate-800 mt-1 text-sm">Vertido de residuos sin tratamiento</div>
+              <div class="text-xs text-slate-600 mt-1">Categoría RBS: Ambiental · ODS: 6, 14 · Principio FEMSA: Medio ambiente</div>
+              <div class="text-xs mt-1">Inherente: P:4 × I:5 = <strong>20</strong> → Residual: P:1 × I:3 = <strong>3</strong></div>
+              <div class="mt-2 p-2 bg-white rounded border border-red-200 text-xs">
+                <strong>Plan de mejora:</strong> Instalación planta tratamiento · Responsable: Dir. Operaciones · Fecha: 31 Dic 2026
+              </div>
+            </div>
+            <div class="alert-warning">
+              <span class="text-xs font-black text-white bg-orange-500 px-2 py-0.5 rounded">R3 · ALTO</span>
+              <div class="font-semibold text-slate-800 mt-1 text-sm">Incumplimiento normativa anticorrupción</div>
+              <div class="text-xs text-slate-600 mt-1">Categoría RBS: Gobernanza · ODS: 16 · Principio FEMSA: Anticorrupción</div>
+              <div class="text-xs mt-1">Inherente: P:4 × I:4 = <strong>16</strong> → Residual: P:1 × I:3 = <strong>3</strong></div>
+            </div>
+            <div class="alert-info">
+              <span class="text-xs font-black text-white bg-yellow-500 px-2 py-0.5 rounded">R4 · MEDIO</span>
+              <div class="font-semibold text-slate-800 mt-1 text-sm">Emisiones CO₂ en transporte</div>
+              <div class="text-xs text-slate-600 mt-1">Categoría RBS: Ambiental · ODS: 13 · Principio FEMSA: Cambio climático</div>
+              <div class="text-xs mt-1">Inherente: P:3 × I:3 = <strong>9</strong> → Residual: P:2 × I:4 = <strong>8</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PÁGINA: DOCUMENTOS
+         ============================================================ -->
+    <div id="page-documentos" class="page fade-in">
+      <div class="bg-white border-b border-slate-200 px-6 py-4">
+        <h1 class="text-xl font-bold text-slate-800">Gestión de Documentos</h1>
+        <p class="text-sm text-slate-500">Control de vigencia y completitud documental</p>
+      </div>
+      <div class="p-6">
+        <div class="flex flex-wrap gap-3 mb-5 bg-white rounded-xl border border-slate-200 p-4 items-end">
+          <div><label class="form-label">Proveedor</label><input class="form-input w-52" placeholder="Buscar..."></div>
+          <div><label class="form-label">Tipo</label><select class="form-select w-44"><option>Todos</option><option>Principios Guía</option><option>Código de Ética</option><option>Derechos Humanos</option><option>Certificación</option></select></div>
+          <div><label class="form-label">Estado</label><select class="form-select w-40"><option>Todos</option><option>Vigente</option><option>Próximo a vencer</option><option>Vencido</option></select></div>
+          <button class="bg-slate-800 text-white text-sm px-4 py-2 rounded-lg">Filtrar</button>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <table class="data-table">
+            <thead><tr><th>Archivo</th><th>Proveedor</th><th>Tipo</th><th>Cargado</th><th>Vencimiento</th><th>Tamaño</th><th>Estado</th><th>Acción</th></tr></thead>
+            <tbody>
+              <tr><td class="text-sm font-medium">Principios_Guia_FEMSA_2026.pdf</td><td class="text-sm">Empaques Sustentables</td><td class="text-xs text-slate-500">Principios Guía</td><td class="text-xs text-slate-500">15 Abr 2026</td><td class="text-xs">15 Abr 2027</td><td class="text-xs text-slate-400">245 KB</td><td><span class="doc-vigente">Vigente</span></td><td><button class="text-xs text-blue-600 hover:underline">Descargar</button></td></tr>
+              <tr><td class="text-sm font-medium">Codigo_Etica_FEMSA_firmado.pdf</td><td class="text-sm">Logística Noreste</td><td class="text-xs text-slate-500">Código de Ética</td><td class="text-xs text-slate-500">10 Abr 2026</td><td class="text-xs">05 May 2026</td><td class="text-xs text-slate-400">189 KB</td><td><span class="doc-proximo">Próximo a vencer</span></td><td><button class="text-xs text-amber-600 hover:underline font-semibold">Notificar</button></td></tr>
+              <tr><td class="text-sm font-medium">Politica_DDHH_Quimicos.pdf</td><td class="text-sm">Químicos del Bajío</td><td class="text-xs text-slate-500">Derechos Humanos</td><td class="text-xs text-slate-500">01 Ene 2026</td><td class="text-xs">20 Abr 2026</td><td class="text-xs text-slate-400">312 KB</td><td><span class="doc-vencido">Vencido</span></td><td><button class="text-xs text-red-600 hover:underline font-semibold">Urgente</button></td></tr>
+              <tr><td class="text-sm font-medium">Evidencias_ESG_2026.zip</td><td class="text-sm">Distribuidora Verde</td><td class="text-xs text-slate-500">Evidencias</td><td class="text-xs text-slate-500">12 Abr 2026</td><td class="text-xs">—</td><td class="text-xs text-slate-400">4.2 MB</td><td><span class="doc-vigente">Vigente</span></td><td><button class="text-xs text-blue-600 hover:underline">Descargar</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PÁGINA: INFORME ESG
+         ============================================================ -->
+    <div id="page-informes" class="page fade-in">
+      <div class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-bold text-slate-800">Informe ESG</h1>
+          <p class="text-sm text-slate-500">Vista web interactiva · Empaques Sustentables del Norte</p>
+        </div>
+        <button class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2 rounded-lg flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Descargar PDF
+        </button>
+      </div>
+      <div class="p-6">
+        <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden border border-slate-200">
+          <!-- Header del informe -->
+          <div class="informe-header">
+            <div class="flex items-start justify-between">
+              <div>
+                <div class="text-xs font-semibold opacity-75 uppercase tracking-widest mb-1">FEMSA Salud · Plataforma ESG</div>
+                <h2 class="text-2xl font-black">Informe de Evaluación ESG</h2>
+                <div class="text-sm opacity-90 mt-1">Empaques Sustentables del Norte S.A. de C.V.</div>
+                <div class="text-xs opacity-75 mt-1">RFC: ESN-920415-AB3 · Evaluación: 15 Abr 2026 · Formulario v2.1</div>
+              </div>
+              <div class="text-right">
+                <div class="w-20 h-20 rounded-full border-4 border-white border-opacity-50 flex flex-col items-center justify-center bg-white bg-opacity-20">
+                  <div class="text-3xl font-black">92</div>
+                  <div class="text-xs font-semibold opacity-90">ESG</div>
+                </div>
+                <div class="mt-1 text-sm font-bold">Banda AAA</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6 space-y-6">
+            <!-- Resultado habilitación -->
+            <div class="alert-success flex items-center gap-4">
+              <div class="text-4xl">✅</div>
+              <div>
+                <div class="font-black text-green-800 text-lg">HABILITADO PARA PAGO</div>
+                <div class="text-sm text-green-700">Scoring ESG: 92/100 · Banda: AAA · Sin criterios excluyentes incumplidos</div>
+                <div class="text-xs text-green-600 mt-1">Vigencia: 15 Abr 2026 — 15 Abr 2027</div>
+              </div>
+            </div>
+
+            <!-- Scoring por componente -->
+            <div>
+              <h3 class="font-bold text-slate-800 mb-3 text-sm uppercase tracking-wide">Scoring por Componente ESG</h3>
+              <div class="space-y-2">
+                <div class="flex items-center gap-3">
+                  <span class="text-sm w-32 text-slate-600">🌿 Ambiental</span>
+                  <div class="flex-1 progress-bar"><div class="progress-fill" style="width:94%"></div></div>
+                  <span class="text-sm font-bold text-slate-800 w-12 text-right">94/100</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-sm w-32 text-slate-600">👥 Social</span>
+                  <div class="flex-1 progress-bar"><div class="progress-fill" style="width:89%"></div></div>
+                  <span class="text-sm font-bold text-slate-800 w-12 text-right">89/100</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-sm w-32 text-slate-600">🏛 Gobernanza</span>
+                  <div class="flex-1 progress-bar"><div class="progress-fill" style="width:91%"></div></div>
+                  <span class="text-sm font-bold text-slate-800 w-12 text-right">91/100</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Resumen riesgos -->
+            <div>
+              <h3 class="font-bold text-slate-800 mb-3 text-sm uppercase tracking-wide">Resumen de Riesgos</h3>
+              <div class="grid grid-cols-4 gap-3 text-center">
+                <div class="p-3 bg-green-50 rounded-lg border border-green-200"><div class="text-2xl font-black text-green-700">1</div><div class="text-xs text-green-600 font-semibold">BAJO</div></div>
+                <div class="p-3 bg-yellow-50 rounded-lg border border-yellow-200"><div class="text-2xl font-black text-yellow-700">2</div><div class="text-xs text-yellow-600 font-semibold">MEDIO</div></div>
+                <div class="p-3 bg-orange-50 rounded-lg border border-orange-200"><div class="text-2xl font-black text-orange-700">0</div><div class="text-xs text-orange-600 font-semibold">ALTO</div></div>
+                <div class="p-3 bg-red-50 rounded-lg border border-red-200"><div class="text-2xl font-black text-red-700">0</div><div class="text-xs text-red-600 font-semibold">EXTREMO</div></div>
+              </div>
+            </div>
+
+            <!-- Recomendaciones -->
+            <div>
+              <h3 class="font-bold text-slate-800 mb-3 text-sm uppercase tracking-wide">Recomendaciones de Mejora</h3>
+              <div class="space-y-2">
+                <div class="flex items-start gap-2 text-sm"><span class="text-blue-500 mt-0.5">→</span><span>Implementar programa de reducción de emisiones CO₂ en flota de transporte (ODS 13)</span></div>
+                <div class="flex items-start gap-2 text-sm"><span class="text-blue-500 mt-0.5">→</span><span>Formalizar política de retención de talento y bienestar laboral (ODS 8)</span></div>
+                <div class="flex items-start gap-2 text-sm"><span class="text-blue-500 mt-0.5">→</span><span>Renovar certificado ISO 14001 antes del 30 Jun 2026</span></div>
+              </div>
+            </div>
+
+            <!-- Gráfico radar -->
+            <div>
+              <h3 class="font-bold text-slate-800 mb-3 text-sm uppercase tracking-wide">Perfil ESG</h3>
+              <canvas id="chartRadar" height="200"></canvas>
+            </div>
+
+            <!-- Disclaimer -->
+            <div class="disclaimer-box">
+              <strong>⚠️ Aviso Legal:</strong> Este informe es el resultado de una evaluación de sostenibilidad realizada por FEMSA Salud con base en la información y documentación proporcionada por el proveedor. <strong>No constituye una certificación de cumplimiento</strong> ni garantiza la ausencia de incumplimientos no declarados. FEMSA Salud no asume responsabilidad por la veracidad de la información suministrada.
+            </div>
+
+            <div class="text-xs text-slate-400 text-center">
+              Generado el 15 Abr 2026 · FEMSA Salud · Plataforma ESG v1.0 · Documento ID: RPT-2026-0412
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PÁGINA: AUDIT LOG (SOX)
+         ============================================================ -->
+    <div id="page-auditlog" class="page fade-in">
+      <div class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-bold text-slate-800">Audit Log — Cumplimiento SOX</h1>
+          <p class="text-sm text-slate-500">Registro inmutable · Solo lectura · Retención 7 años</p>
+        </div>
+        <div class="flex gap-2">
+          <button class="text-sm bg-slate-100 text-slate-700 px-3 py-2 rounded-lg hover:bg-slate-200">Exportar CSV</button>
+          <div class="text-xs bg-amber-100 text-amber-700 px-3 py-2 rounded-lg font-semibold flex items-center">🔒 Solo lectura</div>
+        </div>
+      </div>
+      <div class="p-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 mb-5 flex flex-wrap gap-3 items-end">
+          <div><label class="form-label">Usuario</label><input class="form-input w-44" placeholder="Filtrar usuario..."></div>
+          <div><label class="form-label">Acción</label><select class="form-select w-48"><option>Todas</option><option>ASSESSMENT_SUBMITTED</option><option>RISK_CREATED</option><option>SCORING_CALCULATED</option><option>DOCUMENT_UPLOADED</option><option>LOGIN_SUCCESS</option><option>PAYMENT_STATUS_EMITTED</option></select></div>
+          <div><label class="form-label">Desde</label><input type="date" class="form-input w-40" value="2026-04-01"></div>
+          <div><label class="form-label">Hasta</label><input type="date" class="form-input w-40" value="2026-04-28"></div>
+          <button class="bg-slate-800 text-white text-sm px-4 py-2 rounded-lg">Filtrar</button>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <table class="data-table">
+            <thead><tr><th>Timestamp UTC</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>IP</th><th>Detalle</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="font-mono text-xs text-slate-500">2026-04-15 14:32:07.441</td>
+                <td class="text-sm">maria.garcia@femsa.com</td>
+                <td><span class="audit-action">SCORING_CALCULATED</span></td>
+                <td class="text-xs text-slate-500">ASSESSMENT · a1b2c3</td>
+                <td class="text-xs text-slate-400">10.0.1.45</td>
+                <td><button onclick="showModal('modalAuditDetail')" class="text-xs text-blue-600 hover:underline">Ver detalle</button></td>
+              </tr>
+              <tr>
+                <td class="font-mono text-xs text-slate-500">2026-04-15 14:31:55.102</td>
+                <td class="text-sm">proveedor@empaques.com</td>
+                <td><span class="audit-action">ASSESSMENT_SUBMITTED</span></td>
+                <td class="text-xs text-slate-500">ASSESSMENT · a1b2c3</td>
+                <td class="text-xs text-slate-400">187.45.12.8</td>
+                <td><button class="text-xs text-blue-600 hover:underline">Ver detalle</button></td>
+              </tr>
+              <tr>
+                <td class="font-mono text-xs text-slate-500">2026-04-15 14:28:33.887</td>
+                <td class="text-sm">proveedor@empaques.com</td>
+                <td><span class="audit-action">DOCUMENT_UPLOADED</span></td>
+                <td class="text-xs text-slate-500">DOCUMENT · d9e8f7</td>
+                <td class="text-xs text-slate-400">187.45.12.8</td>
+                <td><button class="text-xs text-blue-600 hover:underline">Ver detalle</button></td>
+              </tr>
+              <tr>
+                <td class="font-mono text-xs text-slate-500">2026-04-15 14:15:01.220</td>
+                <td class="text-sm">proveedor@empaques.com</td>
+                <td><span class="audit-action">RISK_CREATED</span></td>
+                <td class="text-xs text-slate-500">RISK · r3f4a5</td>
+                <td class="text-xs text-slate-400">187.45.12.8</td>
+                <td><button class="text-xs text-blue-600 hover:underline">Ver detalle</button></td>
+              </tr>
+              <tr>
+                <td class="font-mono text-xs text-slate-500">2026-04-15 14:00:12.003</td>
+                <td class="text-sm">carlos.lopez@femsa.com</td>
+                <td><span class="audit-action">REQUEST_CREATED</span></td>
+                <td class="text-xs text-slate-500">REQUEST · req-0412</td>
+                <td class="text-xs text-slate-400">10.0.1.22</td>
+                <td><button class="text-xs text-blue-600 hover:underline">Ver detalle</button></td>
+              </tr>
+              <tr class="bg-red-50">
+                <td class="font-mono text-xs text-slate-500">2026-04-14 09:44:18.551</td>
+                <td class="text-sm text-red-700 font-semibold">unknown@external.com</td>
+                <td><span class="audit-action bg-red-100 text-red-700">AUDITLOG_MODIFY_ATTEMPT</span></td>
+                <td class="text-xs text-red-500">AUDIT_LOG · —</td>
+                <td class="text-xs text-slate-400">203.0.113.42</td>
+                <td><span class="text-xs text-red-600 font-semibold">🚫 Rechazado</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-3 text-xs text-slate-400 text-center">Mostrando 6 de 12,847 registros · Retención activa hasta 2033</div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PÁGINA: CONFIGURACIÓN (Super Admin)
+         ============================================================ -->
+    <div id="page-configuracion" class="page fade-in">
+      <div class="bg-white border-b border-slate-200 px-6 py-4">
+        <h1 class="text-xl font-bold text-slate-800">Configuración del Sistema</h1>
+        <p class="text-sm text-slate-500">Solo Super Admin · Cambios auditados automáticamente</p>
+      </div>
+      <div class="p-6">
+        <div class="flex gap-1 border-b border-slate-200 mb-5">
+          <button class="tab-btn active" onclick="switchTab(this,'cfg-ponderaciones')">Ponderaciones ESG</button>
+          <button class="tab-btn" onclick="switchTab(this,'cfg-bandas')">Bandas de Scoring</button>
+          <button class="tab-btn" onclick="switchTab(this,'cfg-notificaciones')">Notificaciones</button>
+          <button class="tab-btn" onclick="switchTab(this,'cfg-i18n')">Traducciones i18n</button>
+          <button class="tab-btn" onclick="switchTab(this,'cfg-unidades')">Unidades FEMSA</button>
+        </div>
+
+        <div id="cfg-ponderaciones" class="tab-content active">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 max-w-2xl">
+            <h3 class="font-bold text-slate-800 mb-4">Ponderaciones por Categoría — FEMSA Salud · México</h3>
+            <div class="alert-warning mb-4 text-sm">⚠️ Cualquier cambio en ponderaciones quedará registrado en el Audit Log y no afectará evaluaciones ya calculadas.</div>
+            <div class="space-y-4">
+              <div>
+                <label class="form-label">Categoría de proveedor</label>
+                <select class="form-select w-64"><option>Manufactura (alto impacto ambiental)</option><option>Servicios</option><option>Tecnología</option><option>Logística</option></select>
+              </div>
+              <div class="grid grid-cols-3 gap-4">
+                <div>
+                  <label class="form-label">🌿 Ambiental (%)</label>
+                  <input type="number" class="form-input" value="40" min="0" max="100">
+                </div>
+                <div>
+                  <label class="form-label">👥 Social (%)</label>
+                  <input type="number" class="form-input" value="35" min="0" max="100">
+                </div>
+                <div>
+                  <label class="form-label">🏛 Gobernanza (%)</label>
+                  <input type="number" class="form-input" value="25" min="0" max="100">
+                </div>
+              </div>
+              <div class="text-xs text-slate-500 bg-slate-50 p-3 rounded">Total: 100% · Vigente desde: 01 Ene 2026</div>
+              <button class="bg-red-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-red-700">Guardar ponderaciones</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="cfg-bandas" class="tab-content">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 max-w-xl">
+            <h3 class="font-bold text-slate-800 mb-4">Umbrales de Banda ESG</h3>
+            <div class="space-y-3">
+              <div class="flex items-center gap-3"><span class="badge-band band-aaa w-12 text-center">AAA</span><span class="text-sm text-slate-600">Score ≥</span><input type="number" class="form-input w-20" value="90"><span class="text-sm text-slate-500">🟢 Verde</span></div>
+              <div class="flex items-center gap-3"><span class="badge-band band-aa w-12 text-center">AA</span><span class="text-sm text-slate-600">Score ≥</span><input type="number" class="form-input w-20" value="80"><span class="text-sm text-slate-500">🟢 Verde</span></div>
+              <div class="flex items-center gap-3"><span class="badge-band band-a w-12 text-center">A</span><span class="text-sm text-slate-600">Score ≥</span><input type="number" class="form-input w-20" value="70"><span class="text-sm text-slate-500">🟢 Verde</span></div>
+              <div class="flex items-center gap-3"><span class="badge-band band-b w-12 text-center">B</span><span class="text-sm text-slate-600">Score ≥</span><input type="number" class="form-input w-20" value="50"><span class="text-sm text-slate-500">🟡 Amarillo</span></div>
+              <div class="flex items-center gap-3"><span class="badge-band band-c w-12 text-center">C</span><span class="text-sm text-slate-600">Score &lt;</span><input type="number" class="form-input w-20" value="50" disabled><span class="text-sm text-slate-500">🔴 Rojo</span></div>
+            </div>
+            <button class="mt-4 bg-red-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-red-700">Guardar umbrales</button>
+          </div>
+        </div>
+
+        <div id="cfg-notificaciones" class="tab-content">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 max-w-xl">
+            <h3 class="font-bold text-slate-800 mb-4">Canales de Notificación</h3>
+            <div class="space-y-3 text-sm">
+              <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg"><span>📧 Correo electrónico</span><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked class="w-4 h-4"><span class="text-green-600 font-semibold">Activo</span></label></div>
+              <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg"><span>🔔 Notificación en plataforma</span><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked class="w-4 h-4"><span class="text-green-600 font-semibold">Activo</span></label></div>
+            </div>
+            <div class="mt-4 text-xs text-slate-500 bg-amber-50 p-3 rounded border border-amber-200">Las reglas de disparo de alertas (riesgo Extremo, score bajo, documentos vencidos) no son modificables desde esta pantalla.</div>
+          </div>
+        </div>
+
+        <div id="cfg-i18n" class="tab-content">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 max-w-2xl">
+            <h3 class="font-bold text-slate-800 mb-4">Gestión de Traducciones</h3>
+            <div class="flex gap-3 mb-4">
+              <input class="form-input flex-1" placeholder="Buscar clave de traducción...">
+              <select class="form-select w-32"><option>es</option><option>en</option><option>pt</option><option>de</option></select>
+            </div>
+            <table class="data-table text-sm">
+              <thead><tr><th>Clave</th><th>ES (base)</th><th>Idioma activo</th><th>Acción</th></tr></thead>
+              <tbody>
+                <tr><td class="font-mono text-xs">assessment.status.completed</td><td>Completada</td><td><input class="form-input text-xs py-1" value="Completed"></td><td><button class="text-xs text-blue-600">Guardar</button></td></tr>
+                <tr><td class="font-mono text-xs">risk.classification.extreme</td><td>Extremo</td><td><input class="form-input text-xs py-1" value="Extreme"></td><td><button class="text-xs text-blue-600">Guardar</button></td></tr>
+                <tr><td class="font-mono text-xs">report.disclaimer</td><td>Esta evaluación no constituye...</td><td><input class="form-input text-xs py-1" value="This assessment does not..."></td><td><button class="text-xs text-blue-600">Guardar</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="cfg-unidades" class="tab-content">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 max-w-xl">
+            <h3 class="font-bold text-slate-800 mb-4">Unidades de Negocio FEMSA</h3>
+            <table class="data-table text-sm mb-4">
+              <thead><tr><th>Unidad</th><th>País</th><th>Estado</th><th>Fase</th></tr></thead>
+              <tbody>
+                <tr><td class="font-semibold">FEMSA Salud</td><td>México</td><td><span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Activa</span></td><td class="text-xs text-blue-600 font-semibold">Fase 1</td></tr>
+                <tr class="opacity-40"><td class="font-semibold">FEMSA Proximidad</td><td>—</td><td><span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Pendiente</span></td><td class="text-xs text-slate-400">Fase 2</td></tr>
+                <tr class="opacity-40"><td class="font-semibold">FEMSA Combustible</td><td>—</td><td><span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Pendiente</span></td><td class="text-xs text-slate-400">Fase 2</td></tr>
+                <tr class="opacity-40"><td class="font-semibold">FEMSA Logística</td><td>—</td><td><span class="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">Pendiente</span></td><td class="text-xs text-slate-400">Fase 2</td></tr>
+              </tbody>
+            </table>
+            <div class="text-xs text-slate-500 bg-blue-50 p-3 rounded border border-blue-200">Las unidades de Fase 2 se habilitarán mediante configuración sin cambios en la arquitectura base.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PÁGINA: PROVEEDOR — BIENVENIDA
+         ============================================================ -->
+    <div id="page-prov-bienvenida" class="page fade-in">
+      <div class="bg-white border-b border-slate-200 px-6 py-4">
+        <h1 class="text-xl font-bold text-slate-800">Bienvenido, Empaques Sustentables del Norte</h1>
+        <p class="text-sm text-slate-500">Evaluación ESG · FEMSA Salud · Solicitud SOL-2026-0412</p>
+      </div>
+      <div class="p-6 max-w-2xl">
+        <!-- Pre-carga -->
+        <div class="alert-info mb-5 flex items-start gap-3">
+          <span class="text-2xl">💡</span>
+          <div>
+            <div class="font-bold text-blue-800 text-sm">Evaluación anterior disponible</div>
+            <div class="text-blue-700 text-xs mt-1">Encontramos su evaluación de Abr 2025 (Scoring: 85 · Banda AA). ¿Desea pre-cargar los datos para agilizar el proceso?</div>
+            <div class="flex gap-2 mt-2">
+              <button onclick="showPage('prov-formulario')" class="text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700">Sí, pre-cargar datos</button>
+              <button onclick="showPage('prov-formulario')" class="text-xs bg-white text-blue-600 border border-blue-300 px-3 py-1.5 rounded-lg hover:bg-blue-50">Iniciar desde cero</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estado actual -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 mb-5">
+          <h3 class="font-bold text-slate-800 mb-4">Estado de su evaluación</h3>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <div class="step-dot done">✓</div>
+              <div class="flex-1"><div class="text-sm font-semibold text-slate-800">Información General</div><div class="text-xs text-slate-500">Completado</div></div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="step-dot done">✓</div>
+              <div class="flex-1"><div class="text-sm font-semibold text-slate-800">Criterios Ambientales</div><div class="text-xs text-slate-500">Completado</div></div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="step-dot current">3</div>
+              <div class="flex-1"><div class="text-sm font-semibold text-slate-800">Criterios Sociales</div><div class="text-xs text-amber-600 font-semibold">En progreso</div></div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="step-dot pending">4</div>
+              <div class="flex-1"><div class="text-sm font-semibold text-slate-800">Criterios de Gobernanza</div><div class="text-xs text-slate-400">Pendiente</div></div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="step-dot pending">5</div>
+              <div class="flex-1"><div class="text-sm font-semibold text-slate-800">Registro de Riesgos</div><div class="text-xs text-slate-400">Pendiente</div></div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="step-dot pending">6</div>
+              <div class="flex-1"><div class="text-sm font-semibold text-slate-800">Carga de Documentos</div><div class="text-xs text-slate-400">Pendiente</div></div>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="flex justify-between text-xs text-slate-500 mb-1"><span>Progreso general</span><span>33%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div>
+          </div>
+          <button onclick="showPage('prov-formulario')" class="mt-4 w-full bg-red-600 text-white text-sm font-semibold py-2 rounded-lg hover:bg-red-700">Continuar evaluación →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PÁGINA: PROVEEDOR — FORMULARIO GUIADO
+         ============================================================ -->
+    <div id="page-prov-formulario" class="page fade-in">
+      <div class="bg-white border-b border-slate-200 px-6 py-4">
+        <h1 class="text-xl font-bold text-slate-800">Formulario ESG Guiado</h1>
+        <p class="text-sm text-slate-500">Complete todas las secciones · Los datos se guardan automáticamente</p>
+      </div>
+      <div class="p-6 max-w-3xl">
+        <!-- Indicador de pasos -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 mb-5">
+          <div class="flex items-center gap-1">
+            <div class="step-dot done text-xs">✓</div><div class="step-line done"></div>
+            <div class="step-dot done text-xs">✓</div><div class="step-line done"></div>
+            <div class="step-dot current text-xs">3</div><div class="step-line"></div>
+            <div class="step-dot pending text-xs">4</div><div class="step-line"></div>
+            <div class="step-dot pending text-xs">5</div><div class="step-line"></div>
+            <div class="step-dot pending text-xs">6</div>
+          </div>
+          <div class="flex justify-between text-xs text-slate-500 mt-2 px-1">
+            <span>Info General</span><span>Ambiental</span><span class="text-red-600 font-semibold">Social</span><span>Gobernanza</span><span>Riesgos</span><span>Documentos</span>
+          </div>
+        </div>
+
+        <!-- Paso 3: Criterios Sociales -->
+        <div id="wizard-step-3" class="wizard-step active">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-5">
+            <h3 class="font-bold text-slate-800 text-lg border-b border-slate-100 pb-3">👥 Criterios Sociales</h3>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="form-label">Número de empleados directos <span class="req">*</span></label>
+                <input class="form-input" type="number" value="342" placeholder="Ej: 150">
+              </div>
+              <div>
+                <label class="form-label">País de operación principal <span class="req">*</span></label>
+                <select class="form-select"><option>México</option><option>Colombia</option><option>Brasil</option><option>Alemania</option></select>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label">¿Cuenta con política de no discriminación? <span class="req">*</span></label>
+              <div class="flex gap-2 mt-1">
+                <button class="form-radio-btn selected-si" onclick="selectRadio(this,'si')">Sí</button>
+                <button class="form-radio-btn" onclick="selectRadio(this,'no')">No</button>
+                <button class="form-radio-btn" onclick="selectRadio(this,'parcial')">En desarrollo</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label">¿Tiene programa de salud y seguridad laboral certificado? <span class="req">*</span></label>
+              <div class="flex gap-2 mt-1">
+                <button class="form-radio-btn selected-si" onclick="selectRadio(this,'si')">Sí</button>
+                <button class="form-radio-btn" onclick="selectRadio(this,'no')">No</button>
+                <button class="form-radio-btn" onclick="selectRadio(this,'parcial')">En proceso</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label">Tasa de rotación de personal anual (%) <span class="req">*</span></label>
+              <div class="flex items-center gap-3 mt-1">
+                <input type="range" min="0" max="100" value="18" oninput="document.getElementById('rotacion-val').textContent=this.value" class="flex-1">
+                <div class="slider-val" id="rotacion-val">18</div>
+                <span class="text-sm text-slate-500">%</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label">¿Cumple con prohibición de trabajo infantil? <span class="req">*</span></label>
+              <div class="flex gap-2 mt-1">
+                <button class="form-radio-btn selected-si">Sí — Declaración jurada</button>
+                <button class="form-radio-btn">No</button>
+              </div>
+              <div class="alert-info mt-2 text-xs">
+                ℹ️ La declaración jurada debe estar respaldada por evidencia documental. Cargue el documento en la sección de Documentos.
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label">Observaciones adicionales</label>
+              <textarea class="form-input" rows="3" placeholder="Información adicional relevante sobre criterios sociales...">Contamos con programa de bienestar laboral certificado por IMSS desde 2022. Tasa de accidentes: 0.3 por cada 100 empleados.</textarea>
+            </div>
+
+            <div class="flex justify-between pt-3 border-t border-slate-100">
+              <button class="text-sm text-slate-600 px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50">← Anterior: Ambiental</button>
+              <div class="flex gap-2">
+                <button class="text-sm text-slate-600 px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50">💾 Guardar avance</button>
+                <button onclick="showPage('prov-riesgos')" class="text-sm bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Siguiente: Gobernanza →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PÁGINA: PROVEEDOR — REGISTRO DE RIESGOS
+         ============================================================ -->
+    <div id="page-prov-riesgos" class="page fade-in">
+      <div class="bg-white border-b border-slate-200 px-6 py-4">
+        <h1 class="text-xl font-bold text-slate-800">Registro de Riesgos</h1>
+        <p class="text-sm text-slate-500">Identifique y evalúe los riesgos de su operación · Severidad = Probabilidad × Impacto</p>
+      </div>
+      <div class="p-6 max-w-3xl space-y-5">
+        <!-- Riesgo existente -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-800">Riesgo 1 — Emisiones CO₂ en transporte</h3>
+            <span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full font-semibold">MEDIO · Severidad 9</span>
+          </div>
+          <div class="grid grid-cols-2 gap-6">
+            <div>
+              <div class="text-xs font-bold text-slate-500 uppercase mb-2">🔵 Riesgo Inherente</div>
+              <div class="mb-3">
+                <label class="form-label text-xs">Probabilidad (1=Raro, 5=Casi seguro)</label>
+                <div class="flex items-center gap-3 mt-1">
+                  <input type="range" min="1" max="5" value="3" oninput="calcSeveridad('inh-p1',this.value,'inh-i1','sev1','cls1')" id="inh-p1" class="flex-1">
+                  <div class="slider-val" id="inh-p1-val">3</div>
+                </div>
+              </div>
+              <div>
+                <label class="form-label text-xs">Impacto (1=Menor, 5=Catastrófico)</label>
+                <div class="flex items-center gap-3 mt-1">
+                  <input type="range" min="1" max="5" value="3" oninput="calcSeveridad('inh-p1','inh-i1',this.value,'sev1','cls1')" id="inh-i1" class="flex-1">
+                  <div class="slider-val" id="inh-i1-val">3</div>
+                </div>
+              </div>
+              <div class="mt-2 p-2 bg-yellow-50 rounded text-xs font-semibold text-yellow-800">Severidad: <span id="sev1">9</span> → <span id="cls1">MEDIO</span></div>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-slate-500 uppercase mb-2">🟣 Riesgo Residual (post-tratamiento)</div>
+              <div class="mb-3">
+                <label class="form-label text-xs">Probabilidad residual</label>
+                <div class="flex items-center gap-3 mt-1">
+                  <input type="range" min="1" max="5" value="2" class="flex-1">
+                  <div class="slider-val">2</div>
+                </div>
+              </div>
+              <div>
+                <label class="form-label text-xs">Impacto residual</label>
+                <div class="flex items-center gap-3 mt-1">
+                  <input type="range" min="1" max="5" value="2" class="flex-1">
+                  <div class="slider-val">2</div>
+                </div>
+              </div>
+              <div class="mt-2 p-2 bg-green-50 rounded text-xs font-semibold text-green-800">Severidad: 4 → BAJO</div>
+            </div>
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-4">
+            <div>
+              <label class="form-label text-xs">Categoría RBS</label>
+              <select class="form-select text-sm"><option>Ambiental</option><option>Social</option><option>Gobernanza</option><option>Operacional</option></select>
+            </div>
+            <div>
+              <label class="form-label text-xs">ODS relacionados</label>
+              <input class="form-input text-sm" value="ODS 13 — Acción por el clima">
+            </div>
+          </div>
+          <!-- Plan de mejora requerido (riesgo ≥ Medio) -->
+          <div class="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+            <div class="text-xs font-bold text-amber-800 mb-2">⚠️ Plan de Mejora requerido (Riesgo ≥ Medio)</div>
+            <div class="grid grid-cols-3 gap-3">
+              <div><label class="form-label text-xs">Acción correctiva <span class="req">*</span></label><input class="form-input text-xs" value="Migración a flota eléctrica 2026"></div>
+              <div><label class="form-label text-xs">Responsable <span class="req">*</span></label><input class="form-input text-xs" value="Dir. Operaciones"></div>
+              <div><label class="form-label text-xs">Fecha límite <span class="req">*</span></label><input type="date" class="form-input text-xs" value="2026-12-31"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botón agregar riesgo -->
+        <button onclick="showModal('modalNuevoRiesgo')" class="w-full border-2 border-dashed border-slate-300 text-slate-500 py-3 rounded-xl hover:border-red-400 hover:text-red-600 text-sm font-semibold transition-colors">
+          + Agregar otro riesgo
+        </button>
+
+        <div class="flex justify-between">
+          <button onclick="showPage('prov-formulario')" class="text-sm text-slate-600 px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50">← Volver al formulario</button>
+          <button onclick="showPage('prov-informe')" class="text-sm bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Continuar → Documentos</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PÁGINA: PROVEEDOR — INFORME ESG (vista proveedor)
+         ============================================================ -->
+    <div id="page-prov-informe" class="page fade-in">
+      <div class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+        <div>
+          <h1 class="text-xl font-bold text-slate-800">Mi Informe ESG</h1>
+          <p class="text-sm text-slate-500">Resultado de su evaluación más reciente</p>
+        </div>
+        <button class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">📄 Descargar PDF</button>
+      </div>
+      <div class="p-6 max-w-2xl space-y-5">
+        <div class="bg-white rounded-xl border-2 border-green-300 p-5 flex items-center gap-6">
+          <div class="w-24 h-24 rounded-full border-4 border-green-400 flex flex-col items-center justify-center bg-green-50">
+            <div class="text-3xl font-black text-green-700">92</div>
+            <div class="text-xs text-green-600 font-semibold">/ 100</div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="badge-band band-aaa px-3 py-1 rounded-full text-sm">AAA</span>
+              <span class="text-green-700 font-bold">✓ HABILITADO PARA PAGO</span>
+            </div>
+            <div class="text-sm text-slate-600">Evaluación: 15 Abr 2026 · Vigencia: 15 Abr 2027</div>
+            <div class="text-xs text-slate-400 mt-1">Variación vs período anterior: <strong class="text-green-600">↑ +7 puntos</strong></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <h3 class="font-bold text-slate-800 mb-3">Desglose por componente</h3>
+          <div class="space-y-2">
+            <div class="flex items-center gap-3"><span class="text-sm w-28 text-slate-600">🌿 Ambiental</span><div class="flex-1 progress-bar"><div class="progress-fill" style="width:94%"></div></div><span class="text-sm font-bold w-12 text-right">94</span></div>
+            <div class="flex items-center gap-3"><span class="text-sm w-28 text-slate-600">👥 Social</span><div class="flex-1 progress-bar"><div class="progress-fill" style="width:89%"></div></div><span class="text-sm font-bold w-12 text-right">89</span></div>
+            <div class="flex items-center gap-3"><span class="text-sm w-28 text-slate-600">🏛 Gobernanza</span><div class="flex-1 progress-bar"><div class="progress-fill" style="width:91%"></div></div><span class="text-sm font-bold w-12 text-right">91</span></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <h3 class="font-bold text-slate-800 mb-3">Recomendaciones para mejorar su score</h3>
+          <div class="space-y-2 text-sm">
+            <div class="flex items-start gap-2"><span class="text-blue-500 mt-0.5">→</span><span>Implementar programa de reducción de emisiones CO₂ en flota de transporte</span></div>
+            <div class="flex items-start gap-2"><span class="text-blue-500 mt-0.5">→</span><span>Formalizar política de retención de talento y bienestar laboral</span></div>
+            <div class="flex items-start gap-2"><span class="text-amber-500 mt-0.5">⚠</span><span>Renovar certificado ISO 14001 antes del 30 Jun 2026</span></div>
+          </div>
+        </div>
+
+        <div class="disclaimer-box">
+          ⚠️ <strong>Aviso Legal:</strong> Este informe no constituye una certificación de cumplimiento. FEMSA Salud verifica la evidencia presentada pero no garantiza la ausencia de incumplimientos no declarados.
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PÁGINA: PROVEEDOR — HISTORIAL
+         ============================================================ -->
+    <div id="page-prov-historial" class="page fade-in">
+      <div class="bg-white border-b border-slate-200 px-6 py-4">
+        <h1 class="text-xl font-bold text-slate-800">Historial de Evaluaciones</h1>
+        <p class="text-sm text-slate-500">Empaques Sustentables del Norte · FEMSA Salud</p>
+      </div>
+      <div class="p-6 max-w-2xl space-y-4">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+          <canvas id="chartHistorial" height="120"></canvas>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <table class="data-table">
+            <thead><tr><th>Período</th><th>Scoring ESG</th><th>Banda</th><th>Estado pago</th><th>Informe</th></tr></thead>
+            <tbody>
+              <tr><td class="font-semibold">Abr 2026</td><td><strong class="text-green-700">92</strong></td><td><span class="badge-band band-aaa text-xs px-2 py-0.5 rounded-full">AAA</span></td><td><span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-semibold">Habilitado</span></td><td><button class="text-xs text-blue-600 hover:underline">Descargar</button></td></tr>
+              <tr><td class="font-semibold">Abr 2025</td><td><strong class="text-green-700">85</strong></td><td><span class="badge-band band-aa text-xs px-2 py-0.5 rounded-full">AA</span></td><td><span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-semibold">Habilitado</span></td><td><button class="text-xs text-blue-600 hover:underline">Descargar</button></td></tr>
+              <tr><td class="font-semibold">Abr 2024</td><td><strong class="text-green-700">78</strong></td><td><span class="badge-band band-a text-xs px-2 py-0.5 rounded-full">A</span></td><td><span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-semibold">Habilitado</span></td><td><button class="text-xs text-blue-600 hover:underline">Descargar</button></td></tr>
+              <tr><td class="font-semibold">Abr 2023</td><td><strong class="text-amber-600">62</strong></td><td><span class="badge-band band-b text-xs px-2 py-0.5 rounded-full">B</span></td><td><span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-semibold">Habilitado c/plan</span></td><td><button class="text-xs text-blue-600 hover:underline">Descargar</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         PÁGINA: ÁREA USUARIA
+         ============================================================ -->
+    <div id="page-area-solicitudes" class="page fade-in">
+      <div class="bg-white border-b border-slate-200 px-6 py-4">
+        <h1 class="text-xl font-bold text-slate-800">Mis Solicitudes</h1>
+        <p class="text-sm text-slate-500">Área Usuaria · Solo consulta y envío de enlace</p>
+      </div>
+      <div class="p-6">
+        <div class="alert-info mb-5 text-sm">
+          ℹ️ Como Área Usuaria, puede consultar el estado de las evaluaciones y enviar el enlace al proveedor. No puede editar datos ni comentar en el sistema.
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <table class="data-table">
+            <thead><tr><th>Solicitud</th><th>Proveedor</th><th>Estado</th><th>Enlace proveedor</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="font-mono text-xs text-slate-500">SOL-2026-0401</td>
+                <td class="font-semibold">Nuevo Proveedor XYZ</td>
+                <td><span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">Pendiente</span></td>
+                <td>
+                  <button onclick="showModal('modalEnlace')" class="text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700">📧 Enviar enlace</button>
+                </td>
+              </tr>
+              <tr>
+                <td class="font-mono text-xs text-slate-500">SOL-2026-0398</td>
+                <td class="font-semibold">Logística Noreste S.A.</td>
+                <td><span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">En proceso</span></td>
+                <td><span class="text-xs text-slate-400">Enlace enviado el 10 Abr 2026</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         MODALES
+         ============================================================ -->
+
+    <!-- Modal: Nueva Solicitud -->
+    <div id="modalNuevaSolicitud" class="modal-overlay hidden" onclick="if(event.target===this)hideModal('modalNuevaSolicitud')">
+      <div class="modal-box">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-slate-800 text-lg">Nueva Solicitud de Evaluación</h3>
+          <button onclick="hideModal('modalNuevaSolicitud')" class="text-slate-400 hover:text-slate-600 text-xl">×</button>
+        </div>
+        <div class="space-y-4">
+          <div>
+            <label class="form-label">Tipo de solicitud <span class="req">*</span></label>
+            <select class="form-select"><option>Compra de bien</option><option>Compra de servicio</option><option>Proyecto</option></select>
+          </div>
+          <div>
+            <label class="form-label">Proveedor <span class="req">*</span></label>
+            <input class="form-input" placeholder="Buscar o ingresar RFC del proveedor...">
+          </div>
+          <div>
+            <label class="form-label">Descripción de la compra / proyecto <span class="req">*</span></label>
+            <textarea class="form-input" rows="2" placeholder="Descripción breve..."></textarea>
+          </div>
+          <div>
+            <label class="form-label">Monto estimado (MXN) <span class="req">*</span></label>
+            <input class="form-input" type="number" placeholder="0.00">
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button onclick="hideModal('modalNuevaSolicitud')" class="text-sm text-slate-600 px-4 py-2 rounded-lg border border-slate-200">Cancelar</button>
+            <button onclick="hideModal('modalNuevaSolicitud')" class="text-sm bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Crear solicitud</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Gatekeeper bloqueado -->
+    <div id="modalGatekeeper" class="modal-overlay hidden" onclick="if(event.target===this)hideModal('modalGatekeeper')">
+      <div class="modal-box">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-red-700 text-lg">🚫 Gatekeeper — Campos Incompletos</h3>
+          <button onclick="hideModal('modalGatekeeper')" class="text-slate-400 hover:text-slate-600 text-xl">×</button>
+        </div>
+        <div class="alert-extremo mb-4 text-sm">
+          El envío del enlace al proveedor está <strong>bloqueado</strong>. Complete los siguientes campos obligatorios:
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center gap-2 text-sm text-red-700"><span>✗</span><span>Monto estimado de la compra</span></div>
+          <div class="flex items-center gap-2 text-sm text-red-700"><span>✗</span><span>Categoría del proveedor</span></div>
+        </div>
+        <div class="flex justify-end mt-4">
+          <button onclick="hideModal('modalGatekeeper')" class="text-sm bg-slate-800 text-white px-4 py-2 rounded-lg">Entendido</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Detalle Audit Log -->
+    <div id="modalAuditDetail" class="modal-overlay hidden" onclick="if(event.target===this)hideModal('modalAuditDetail')">
+      <div class="modal-box" style="max-width:600px">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-slate-800 text-lg">Detalle de Registro — Audit Log</h3>
+          <button onclick="hideModal('modalAuditDetail')" class="text-slate-400 hover:text-slate-600 text-xl">×</button>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div class="grid grid-cols-2 gap-3">
+            <div><span class="text-xs text-slate-500 font-semibold uppercase">Timestamp UTC</span><div class="font-mono text-xs mt-1">2026-04-15 14:32:07.441</div></div>
+            <div><span class="text-xs text-slate-500 font-semibold uppercase">Usuario</span><div class="mt-1">maria.garcia@femsa.com</div></div>
+            <div><span class="text-xs text-slate-500 font-semibold uppercase">Acción</span><div class="mt-1"><span class="audit-action">SCORING_CALCULATED</span></div></div>
+            <div><span class="text-xs text-slate-500 font-semibold uppercase">IP</span><div class="font-mono text-xs mt-1">10.0.1.45</div></div>
+            <div><span class="text-xs text-slate-500 font-semibold uppercase">Entidad</span><div class="mt-1">ASSESSMENT · a1b2c3d4</div></div>
+            <div><span class="text-xs text-slate-500 font-semibold uppercase">Rol</span><div class="mt-1">Admin Sostenibilidad</div></div>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 font-semibold uppercase">Estado anterior (before_state)</span>
+            <pre class="bg-slate-50 rounded p-2 text-xs mt-1 overflow-auto">{"esg_score": null, "esg_band": null, "status": "submitted"}</pre>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 font-semibold uppercase">Estado posterior (after_state)</span>
+            <pre class="bg-green-50 rounded p-2 text-xs mt-1 overflow-auto">{"esg_score": 92, "esg_band": "AAA", "status": "scored", "payment_status": "habilitado"}</pre>
+          </div>
+        </div>
+        <div class="flex justify-end mt-4">
+          <button onclick="hideModal('modalAuditDetail')" class="text-sm bg-slate-800 text-white px-4 py-2 rounded-lg">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Nuevo Riesgo -->
+    <div id="modalNuevoRiesgo" class="modal-overlay hidden" onclick="if(event.target===this)hideModal('modalNuevoRiesgo')">
+      <div class="modal-box">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-slate-800 text-lg">Agregar Nuevo Riesgo</h3>
+          <button onclick="hideModal('modalNuevoRiesgo')" class="text-slate-400 hover:text-slate-600 text-xl">×</button>
+        </div>
+        <div class="space-y-4">
+          <div>
+            <label class="form-label">Descripción del riesgo <span class="req">*</span></label>
+            <input class="form-input" placeholder="Describa el riesgo identificado...">
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="form-label">Probabilidad inherente (1–5)</label>
+              <div class="flex items-center gap-2 mt-1"><input type="range" min="1" max="5" value="3" class="flex-1"><div class="slider-val">3</div></div>
+            </div>
+            <div>
+              <label class="form-label">Impacto inherente (1–5)</label>
+              <div class="flex items-center gap-2 mt-1"><input type="range" min="1" max="5" value="3" class="flex-1"><div class="slider-val">3</div></div>
+            </div>
+          </div>
+          <div class="p-2 bg-yellow-50 rounded text-xs font-semibold text-yellow-800">Severidad calculada: 9 → MEDIO (Plan de mejora requerido)</div>
+          <div>
+            <label class="form-label">Categoría RBS</label>
+            <select class="form-select"><option>Ambiental</option><option>Social</option><option>Gobernanza</option><option>Operacional</option></select>
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button onclick="hideModal('modalNuevoRiesgo')" class="text-sm text-slate-600 px-4 py-2 rounded-lg border border-slate-200">Cancelar</button>
+            <button onclick="hideModal('modalNuevoRiesgo')" class="text-sm bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Agregar riesgo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Enviar enlace (Área Usuaria) -->
+    <div id="modalEnlace" class="modal-overlay hidden" onclick="if(event.target===this)hideModal('modalEnlace')">
+      <div class="modal-box">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-bold text-slate-800 text-lg">Enviar Enlace al Proveedor</h3>
+          <button onclick="hideModal('modalEnlace')" class="text-slate-400 hover:text-slate-600 text-xl">×</button>
+        </div>
+        <div class="space-y-3">
+          <div class="alert-info text-sm">Se enviará un enlace único y seguro al proveedor para que complete su evaluación ESG.</div>
+          <div><label class="form-label">Correo del proveedor</label><input class="form-input" value="contacto@nuevoproveedor.com"></div>
+          <div><label class="form-label">Enlace generado</label><div class="font-mono text-xs bg-slate-50 p-2 rounded border border-slate-200 break-all">https://esg.femsa.com/eval/tok_a8f3b2c1d9e4f5a6b7c8d9e0f1a2b3c4</div></div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button onclick="hideModal('modalEnlace')" class="text-sm text-slate-600 px-4 py-2 rounded-lg border border-slate-200">Cancelar</button>
+            <button onclick="hideModal('modalEnlace')" class="text-sm bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">📧 Enviar enlace</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main><!-- fin main -->
+</div><!-- fin flex layout -->
+
+<!-- ============================================================
+     SCRIPTS
+     ============================================================ -->
+<script>
+// ===== NAVEGACIÓN =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) { page.classList.add('active'); page.classList.add('fade-in'); }
+
+  document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+  const nav = document.getElementById('nav-' + id);
+  if (nav) nav.classList.add('active');
+
+  window.scrollTo(0, 0);
+}
+
+// ===== CAMBIO DE ROL =====
+function cambiarRol(rol) {
+  const navAdmin = document.getElementById('navAdmin');
+  const navProv = document.getElementById('navProveedor');
+  const navArea = document.getElementById('navArea');
+
+  navAdmin.classList.add('hidden');
+  navProv.classList.add('hidden');
+  navArea.classList.add('hidden');
+
+  if (rol === 'proveedor') {
+    navProv.classList.remove('hidden');
+    showPage('prov-bienvenida');
+  } else if (rol === 'area') {
+    navArea.classList.remove('hidden');
+    showPage('area-solicitudes');
+  } else {
+    navAdmin.classList.remove('hidden');
+    showPage('dashboard');
+  }
+}
+
+// ===== MODALES =====
+function showModal(id) {
+  document.getElementById(id).classList.remove('hidden');
+}
+function hideModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+// ===== TABS =====
+function switchTab(btn, contentId) {
+  const parent = btn.closest('.bg-white, .page');
+  parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  parent.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  const content = document.getElementById(contentId);
+  if (content) content.classList.add('active');
+}
+
+// ===== RADIO BUTTONS =====
+function selectRadio(btn, val) {
+  const group = btn.closest('.flex');
+  group.querySelectorAll('.form-radio-btn').forEach(b => {
+    b.classList.remove('selected-si','selected-no','selected-parcial');
+  });
+  btn.classList.add('selected-' + val);
+}
+
+// ===== CÁLCULO SEVERIDAD (demo) =====
+function calcSeveridad(pId, pVal, iId, sevId, clsId) {
+  const p = parseInt(pVal) || parseInt(document.getElementById(pId + '-val')?.textContent) || 3;
+  const iEl = document.getElementById(iId);
+  const i = iEl ? parseInt(iEl.value) : 3;
+  const sev = p * i;
+  const sevEl = document.getElementById(sevId);
+  const clsEl = document.getElementById(clsId);
+  if (sevEl) sevEl.textContent = sev;
+  if (clsEl) {
+    if (sev <= 4) clsEl.textContent = 'BAJO';
+    else if (sev <= 9) clsEl.textContent = 'MEDIO';
+    else if (sev <= 16) clsEl.textContent = 'ALTO';
+    else clsEl.textContent = 'EXTREMO';
+  }
+  const pValEl = document.getElementById(pId + '-val');
+  if (pValEl) pValEl.textContent = pVal;
+}
+
+// ===== GRÁFICOS =====
+window.addEventListener('load', function() {
+  // Gráfico scoring evolución (dashboard)
+  const ctxScoring = document.getElementById('chartScoring');
+  if (ctxScoring) {
+    new Chart(ctxScoring, {
+      type: 'line',
+      data: {
+        labels: ['Abr 2023','Abr 2024','Abr 2025','Abr 2026'],
+        datasets: [
+          { label: 'Empaques Sustentables', data: [62,78,85,92], borderColor:'#16a34a', backgroundColor:'rgba(22,163,74,0.08)', tension:0.4, pointRadius:5, pointBackgroundColor:'#16a34a' },
+          { label: 'Distribuidora Verde', data: [70,75,82,87], borderColor:'#2563eb', backgroundColor:'rgba(37,99,235,0.08)', tension:0.4, pointRadius:5, pointBackgroundColor:'#2563eb' },
+          { label: 'Logística Noreste', data: [55,60,65,58], borderColor:'#ca8a04', backgroundColor:'rgba(202,138,4,0.08)', tension:0.4, pointRadius:5, pointBackgroundColor:'#ca8a04' }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+          y: { min: 0, max: 100, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
+          x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  // Gráfico radar (informe)
+  const ctxRadar = document.getElementById('chartRadar');
+  if (ctxRadar) {
+    new Chart(ctxRadar, {
+      type: 'radar',
+      data: {
+        labels: ['Ambiental','Social','Gobernanza','Derechos Humanos','Anticorrupción'],
+        datasets: [
+          { label: 'Período actual (2026)', data: [94,89,91,95,88], borderColor:'#16a34a', backgroundColor:'rgba(22,163,74,0.15)', pointBackgroundColor:'#16a34a' },
+          { label: 'Período anterior (2025)', data: [88,82,84,90,80], borderColor:'#94a3b8', backgroundColor:'rgba(148,163,184,0.1)', pointBackgroundColor:'#94a3b8', borderDash:[4,4] }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } },
+        scales: { r: { min: 0, max: 100, ticks: { font: { size: 10 } }, pointLabels: { font: { size: 11 } } } }
+      }
+    });
+  }
+
+  // Gráfico historial proveedor
+  const ctxHist = document.getElementById('chartHistorial');
+  if (ctxHist) {
+    new Chart(ctxHist, {
+      type: 'bar',
+      data: {
+        labels: ['Abr 2023','Abr 2024','Abr 2025','Abr 2026'],
+        datasets: [{
+          label: 'Scoring ESG',
+          data: [62,78,85,92],
+          backgroundColor: ['#fde047','#86efac','#4ade80','#16a34a'],
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { min: 0, max: 100, grid: { color: '#f1f5f9' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+});
+</script>
+</body>
+</html>
